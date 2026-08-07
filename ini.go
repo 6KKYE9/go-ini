@@ -116,12 +116,11 @@ func classify(text, curSection string) *line {
 // 麻烦点在于 "path = C:\temp; 备份目录" 这种：分号既可能是注释起始，
 // 也可能就是值的一部分。通行做法是只有分号**前面有空白**时才算注释，
 // 这样 "a;b" 整体是值，而 "a ; 注释" 会被正确切开。
+// 注意：# 不作为行内注释分隔符，避免把 #FF0000 这种颜色值误当注释切掉。
 func splitValue(s string) (value, trailer string) {
-	// 先找注释位置
 	cut := -1
 	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if c != ';' && c != '#' {
+		if s[i] != ';' {
 			continue
 		}
 		if i == 0 || s[i-1] == ' ' || s[i-1] == '\t' {
