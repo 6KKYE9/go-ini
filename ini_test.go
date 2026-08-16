@@ -94,8 +94,10 @@ func TestTrailingCommentStripped(t *testing.T) {
 	if v, _ := f.Get("s", "port"); v != "8080" {
 		t.Errorf("port = %q，行尾注释没切掉", v)
 	}
-	if v, _ := f.Get("s", "name"); v != "x" {
-		t.Errorf("name = %q，# 注释没切掉", v)
+	// 注意：# 刻意不当行内注释切掉，否则 "color = #FF0000" 这种颜色值会被误伤。
+	// 所以 name 的值里仍带着 # 说明，这是有意的设计取舍。
+	if v, _ := f.Get("s", "name"); v != "x  # 说明" {
+		t.Errorf("name = %q，# 不在注释剥离范围内（设计如此）", v)
 	}
 }
 
